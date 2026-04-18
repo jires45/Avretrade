@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX — Jayson Trading Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#060608;--bg1:#0A0B0D;--bg2:#0F1012;--bg3:#141618;--bg4:#1A1C1F;--bg5:#202328;
+  --g1:#00E87A;--g2:#00C464;--g3:#009E50;--g4:#007A3C;
+  --gp1:rgba(0,232,122,0.12);--gp2:rgba(0,232,122,0.06);--gp3:rgba(0,232,122,0.03);
+  --amber:#F5A623;--amber-p:rgba(245,166,35,0.1);
+  --red:#FF3B5C;--red-p:rgba(255,59,92,0.1);
+  --blue:#4A9EFF;--blue-p:rgba(74,158,255,0.1);
+  --purple:#A855F7;--purple-p:rgba(168,85,247,0.1);
+  --w1:#F0F2F5;--w2:#C8CDD6;--w3:#8892A4;--w4:#4A5568;--w5:#2D3748;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
+  --border-g:rgba(0,232,122,0.2);
+  --r:12px;--r2:8px;--r3:6px;
+  --shadow:0 2px 8px rgba(0,0,0,0.4);
+  --shadow2:0 8px 32px rgba(0,0,0,0.6);
+  --glow:0 0 20px rgba(0,232,122,0.15);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg0);color:var(--w1);font-family:'Inter',sans-serif;font-size:13px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;top:0;left:0;width:240px;height:100vh;
+  background:var(--bg1);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:24px 14px;z-index:200;overflow-y:auto;
+}
+.sidebar::-webkit-scrollbar{width:2px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2)}
+
+.brand{display:flex;align-items:center;gap:12px;padding:4px 10px;margin-bottom:32px}
+.brand-icon{
+  width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,var(--g2),var(--g4));
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-family:'JetBrains Mono',monospace;font-weight:500;font-size:12px;color:#000;
+  box-shadow:0 0 16px rgba(0,232,122,0.3);
+}
+.brand-name{font-family:'Playfair Display',serif;font-weight:700;font-size:16px;color:var(--w1);letter-spacing:0.5px}
+.brand-ver{font-size:10px;color:var(--w4);letter-spacing:1px;font-family:'JetBrains Mono',monospace}
+
+.nav-group-label{font-size:9px;letter-spacing:2px;color:var(--w4);text-transform:uppercase;padding:0 10px;margin:16px 0 6px}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:var(--r2);
+  cursor:pointer;transition:all 0.18s;color:var(--w3);border:1px solid transparent;
+  font-size:12.5px;margin-bottom:1px;position:relative;
+}
+.nav-item:hover{background:var(--bg4);color:var(--w1)}
+.nav-item.active{background:var(--gp1);color:var(--g1);border-color:var(--border-g);font-weight:500}
+.nav-item.active::before{content:'';position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:3px;height:20px;background:var(--g1);border-radius:0 2px 2px 0}
+.nav-ic{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:9px;padding:2px 6px;border-radius:10px;background:var(--gp1);color:var(--g1);font-family:'JetBrains Mono',monospace}
+
+.sidebar-footer{margin-top:auto;padding-top:16px;border-top:1px solid var(--border)}
+.progress-label{display:flex;justify-content:space-between;font-size:10px;color:var(--w4);margin-bottom:6px}
+.progress-bar{height:3px;background:var(--bg5);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--g3),var(--g1));border-radius:2px;transition:width 0.5s}
+.progress-text{font-size:10px;color:var(--w4);margin-top:6px;letter-spacing:0.5px}
+
+/* MAIN */
+.main{margin-left:240px;min-height:100vh}
+
+/* TOPBAR */
+.topbar{
+  position:sticky;top:0;z-index:100;height:56px;
+  background:rgba(6,6,8,0.9);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 32px;gap:20px;
+}
+.topbar-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:600;color:var(--w1);flex:1}
+.topbar-subtitle{font-size:10px;color:var(--w4);letter-spacing:0.5px;font-family:'JetBrains Mono',monospace}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.badge{font-size:9.5px;padding:4px 10px;border-radius:20px;letter-spacing:0.8px;display:flex;align-items:center;gap:5px}
+.badge-live{background:var(--gp1);color:var(--g1);border:1px solid var(--border-g)}
+.badge-live::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--g1);animation:pulse 2s infinite}
+.badge-phase{background:var(--amber-p);color:var(--amber);border:1px solid rgba(245,166,35,0.2)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.clock{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--w3);letter-spacing:1px}
+
+/* PAGES */
+.page{display:none;padding:32px 36px;animation:fadeIn 0.3s ease;max-width:1500px}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTION HEADERS */
+.sh{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.sh-n{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--g1);letter-spacing:2px}
+.sh-t{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;color:var(--w1);letter-spacing:-0.3px}
+.sh-l{flex:1;height:1px;background:var(--border)}
+.sh-btn{font-size:10px;padding:5px 12px;border-radius:var(--r3);background:var(--bg4);border:1px solid var(--border2);color:var(--w3);cursor:pointer;letter-spacing:0.5px;transition:all 0.18s;font-family:'Inter',sans-serif}
+.sh-btn:hover{border-color:var(--border-g);color:var(--g1)}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
+.card-hover{transition:all 0.2s}
+.card-hover:hover{border-color:var(--border2);transform:translateY(-1px);box-shadow:var(--shadow2)}
+
+/* ═══════════════════════════════════════
+   HOME / DASHBOARD
+═══════════════════════════════════════ */
+.home-hero{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  padding:40px 44px;position:relative;overflow:hidden;margin-bottom:24px;
+}
+.home-hero::before{
+  content:'';position:absolute;top:-100px;right:-100px;
+  width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,232,122,0.07) 0%,transparent 65%);
+  pointer-events:none;
+}
+.home-hero::after{
+  content:'';position:absolute;bottom:-60px;left:40%;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,196,100,0.04) 0%,transparent 65%);
+  pointer-events:none;
+}
+.hero-grid{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center;position:relative;z-index:1}
+.hero-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--g1);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.hero-eyebrow::before{content:'';width:24px;height:1px;background:var(--g1)}
+.hero-name{font-family:'Playfair Display',serif;font-size:64px;line-height:0.9;color:var(--w1);margin-bottom:10px;letter-spacing:-2px}
+.hero-name span{color:var(--g1);font-style:italic}
+.hero-tagline{font-size:11px;color:var(--w4);letter-spacing:2px;text-transform:uppercase;margin-bottom:24px}
+.hero-quote{font-family:'Playfair Display',serif;font-style:italic;font-size:15px;color:var(--w2);line-height:1.8;max-width:520px;padding-left:18px;border-left:2px solid var(--g3)}
+.hero-stats-mini{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:240px}
+.mini-stat{background:var(--bg4);border:1px solid var(--border);border-radius:var(--r2);padding:16px 18px}
+.mini-stat-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--w4);margin-bottom:8px}
+.mini-stat-val{font-family:'Playfair Display',serif;font-size:34px;line-height:1;letter-spacing:-1px}
+.mini-stat-val.g{color:var(--g1)}
+.mini-stat-val.r{color:var(--red)}
+.mini-stat-val.a{color:var(--amber)}
+.mini-stat-val.w{color:var(--w1)}
+.mini-stat-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--w4);margin-top:5px}
+
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;position:relative;overflow:hidden;transition:all 0.2s}
+.kpi:hover{border-color:var(--border2);transform:translateY(-1px)}
+.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.kpi.k-g::after{background:linear-gradient(90deg,var(--g1),transparent)}
+.kpi.k-r::after{background:linear-gradient(90deg,var(--red),transparent)}
+.kpi.k-a::after{background:linear-gradient(90deg,var(--amber),transparent)}
+.kpi.k-b::after{background:linear-gradient(90deg,var(--blue),transparent)}
+.kpi.k-p::after{background:linear-gradient(90deg,var(--purple),transparent)}
+.kpi-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--w4);margin-bottom:10px}
+.kpi-val{font-family:'Playfair Display',serif;font-weight:600;font-size:36px;line-height:1;letter-spacing:-1.5px;margin-bottom:4px}
+.kpi-val.g{color:var(--g1)}.kpi-val.r{color:var(--red)}.kpi-val.a{color:var(--amber)}.kpi-val.b{color:var(--blue)}.kpi-val.p{color:var(--purple)}.kpi-val.w{color:var(--w1)}
+.kpi-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--w4)}
+
+.dash-grid{display:grid;grid-template-columns:1fr 1fr 360px;gap:16px;margin-bottom:24px}
+.dash-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:22px}
+.dash-card-title{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--w4);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.dash-card-title::before{content:'';width:3px;height:12px;border-radius:2px;background:var(--g1);flex-shrink:0}
+
+/* Equity curve mini chart */
+.equity-chart{position:relative;height:80px;margin-top:4px}
+.equity-svg{width:100%;height:100%}
+
+/* Weekly heatmap */
+.heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.hm-day{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-family:'JetBrains Mono',monospace;cursor:default;transition:transform 0.15s}
+.hm-day:hover{transform:scale(1.2)}
+.hm-0{background:var(--bg4);color:var(--w4)}
+.hm-w{background:rgba(0,232,122,0.15);color:var(--g1)}
+.hm-W{background:rgba(0,232,122,0.35);color:var(--g1)}
+.hm-l{background:rgba(255,59,92,0.15);color:var(--red)}
+.hm-L{background:rgba(255,59,92,0.35);color:var(--red)}
+
+/* Streak */
+.streak-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.streak-dot{width:20px;height:20px;border-radius:4px;font-size:9px;display:flex;align-items:center;justify-content:center}
+
+/* Rules */
+.rules-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.rule-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;transition:all 0.2s;cursor:default}
+.rule-item:hover{border-color:var(--border-g);background:var(--gp3)}
+.rule-ic{font-size:18px;margin-bottom:10px}
+.rule-title{font-size:12px;font-weight:500;color:var(--w1);margin-bottom:6px}
+.rule-desc{font-size:11px;color:var(--w3);line-height:1.65}
+
+/* ═══════════════════════════════════════
+   WEEKLY REVIEW
+═══════════════════════════════════════ */
+.weekly-layout{display:grid;grid-template-columns:1fr 380px;gap:20px}
+.week-form{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:26px;position:sticky;top:72px}
+.week-entries{display:flex;flex-direction:column;gap:14px}
+.week-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.week-card-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.week-card-title{font-size:13px;font-weight:500;color:var(--w1)}
+.week-card-date{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--w4)}
+.week-card-body{padding:16px 20px}
+.week-stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.wsval{text-align:center;padding:10px;background:var(--bg4);border-radius:var(--r2)}
+.wsval-n{font-family:'Playfair Display',serif;font-size:20px;font-weight:600}
+.wsval-l{font-size:9px;letter-spacing:1px;color:var(--w4);text-transform:uppercase;margin-top:2px}
+.week-note{font-size:11.5px;color:var(--w3);line-height:1.7;font-style:italic;border-left:2px solid var(--border2);padding-left:12px;margin-top:10px}
+.week-emotion-badge{font-size:9px;padding:3px 8px;border-radius:20px;letter-spacing:0.8px}
+
+/* ═══════════════════════════════════════
+   TRADINGVIEW GUIDE
+═══════════════════════════════════════ */
+.tv-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.tv-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all 0.2s}
+.tv-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow2)}
+.tv-card.open{border-color:var(--border-g)}
+.tv-head{padding:20px 22px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.tv-meta{}
+.tv-badge{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--g1);letter-spacing:2px;margin-bottom:8px}
+.tv-icon{font-size:22px;margin-bottom:8px;display:block}
+.tv-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--w1);margin-bottom:4px}
+.tv-preview{font-size:11px;color:var(--w3);line-height:1.6}
+.tv-toggle{width:26px;height:26px;border-radius:50%;background:var(--bg4);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--w3);flex-shrink:0;transition:all 0.25s}
+.tv-card.open .tv-toggle{background:var(--gp1);color:var(--g1);border-color:var(--border-g);transform:rotate(45deg)}
+.tv-body{display:none;padding:0 22px 22px;font-size:12px;color:var(--w2);line-height:1.8;border-top:1px solid var(--border);margin:0 22px;padding-top:16px}
+.tv-card.open .tv-body{display:block}
+.tv-body p{margin-bottom:10px}
+.tv-body strong{color:var(--w1);font-weight:500}
+.shortcut-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.sc-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg4);border-radius:var(--r2);font-size:11px}
+.sc-key{font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--bg5);border:1px solid var(--border2);padding:2px 7px;border-radius:4px;color:var(--g1);flex-shrink:0}
+.sc-desc{color:var(--w3)}
+
+/* ═══════════════════════════════════════
+   BROKERS
+═══════════════════════════════════════ */
+.broker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}
+.broker-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:24px;transition:all 0.2s;position:relative;overflow:hidden}
+.broker-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow2)}
+.broker-card.recommended{border-color:var(--border-g)}
+.broker-rec-badge{position:absolute;top:14px;right:14px;font-size:9px;padding:3px 8px;border-radius:20px;background:var(--gp1);color:var(--g1);border:1px solid var(--border-g);letter-spacing:0.8px}
+.broker-logo{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--g1);letter-spacing:2px;margin-bottom:12px;text-transform:uppercase}
+.broker-name{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;color:var(--w1);margin-bottom:8px}
+.broker-type{font-size:10px;color:var(--w4);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px}
+.broker-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.bs-item{background:var(--bg4);border-radius:var(--r2);padding:10px 12px}
+.bs-label{font-size:9px;color:var(--w4);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+.bs-val{font-size:12px;font-weight:500;color:var(--w1)}
+.broker-pros-cons{display:flex;flex-direction:column;gap:4px}
+.bpc-item{display:flex;align-items:flex-start;gap:7px;font-size:11px;line-height:1.5}
+.bpc-plus{color:var(--g1)}.bpc-minus{color:var(--red)}
+.broker-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:10px;padding:6px 14px;border-radius:var(--r3);background:var(--gp1);border:1px solid var(--border-g);color:var(--g1);cursor:pointer;transition:all 0.18s;letter-spacing:0.5px;text-decoration:none}
+.broker-link:hover{background:var(--gp2);box-shadow:var(--glow)}
+
+/* ═══════════════════════════════════════
+   JOURNAL
+═══════════════════════════════════════ */
+.journal-layout{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:flex-start}
+.j-form{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:26px;position:sticky;top:72px}
+.form-section-title{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--g1);margin-bottom:6px;display:block;font-family:'JetBrains Mono',monospace}
+.form-heading{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;color:var(--w1);margin-bottom:22px}
+.fl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--w4);margin-bottom:6px;display:block}
+.fg{margin-bottom:13px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:13px}
+
+input[type=text],input[type=date],input[type=number],select,textarea{
+  width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:var(--r2);
+  padding:10px 12px;color:var(--w1);font-family:'Inter',sans-serif;font-size:12px;
+  outline:none;transition:border-color 0.18s,box-shadow 0.18s;appearance:none;
+}
+input:focus,select:focus,textarea:focus{border-color:rgba(0,232,122,0.4);box-shadow:0 0 0 3px rgba(0,232,122,0.06)}
+select{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238892A4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+select option{background:var(--bg3);color:var(--w1)}
+textarea{resize:vertical;min-height:76px}
+::placeholder{color:var(--w4)}
+
+.rr-calc{background:var(--bg4);border:1px solid var(--border-g);border-radius:var(--r2);padding:12px 14px;margin-bottom:13px}
+.rr-calc-title{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--g1);margin-bottom:8px;font-family:'JetBrains Mono',monospace}
+.rr-row{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px}
+.rr-label{color:var(--w4)}.rr-val{color:var(--w1);font-family:'JetBrains Mono',monospace;font-weight:500}
+.rr-ratio{font-family:'Playfair Display',serif;font-size:22px;font-weight:600;color:var(--g1);text-align:center;margin-top:8px}
+
+.btn{width:100%;padding:12px;border:none;border-radius:var(--r2);font-family:'Inter',sans-serif;font-weight:500;font-size:12px;letter-spacing:0.5px;cursor:pointer;transition:all 0.18s;margin-top:4px}
+.btn-g{background:linear-gradient(135deg,var(--g2),var(--g4));color:#000}
+.btn-g:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,196,100,0.3)}
+
+/* Trade history */
+.history-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.history-top{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.history-title{font-size:13px;font-weight:500;color:var(--w1)}
+.history-filters{display:flex;gap:6px}
+.filter-btn{font-size:9.5px;padding:4px 10px;border-radius:20px;background:var(--bg4);border:1px solid var(--border);color:var(--w3);cursor:pointer;transition:all 0.15s;font-family:'Inter',sans-serif}
+.filter-btn.active,.filter-btn:hover{background:var(--gp1);border-color:var(--border-g);color:var(--g1)}
+
+.trade-table{width:100%;border-collapse:collapse}
+.trade-table th{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--w4);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);font-weight:400}
+.trade-table td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:11.5px}
+.trade-table tr:last-child td{border-bottom:none}
+.trade-table tr:hover td{background:var(--bg3)}
+.dir-b{font-size:9px;padding:2px 7px;border-radius:4px;background:var(--gp1);color:var(--g1);border:1px solid rgba(0,232,122,0.2);font-family:'JetBrains Mono',monospace}
+.dir-s{font-size:9px;padding:2px 7px;border-radius:4px;background:var(--red-p);color:var(--red);border:1px solid rgba(255,59,92,0.2);font-family:'JetBrains Mono',monospace}
+.outcome-badge{font-size:9px;padding:2px 7px;border-radius:4px;font-family:'JetBrains Mono',monospace}
+.ob-w{background:var(--gp1);color:var(--g1)}.ob-l{background:var(--red-p);color:var(--red)}.ob-b{background:rgba(74,158,255,0.1);color:var(--blue)}
+.pnl-g{font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--g1)}
+.pnl-r{font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--red)}
+.pnl-z{font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--w4)}
+.del-btn{background:none;border:none;color:var(--w5);cursor:pointer;font-size:12px;padding:4px 7px;border-radius:4px;transition:all 0.18s;font-family:'Inter',sans-serif}
+.del-btn:hover{color:var(--red);background:var(--red-p)}
+.empty-st{padding:52px 20px;text-align:center}
+.empty-ic{font-size:28px;opacity:0.2;margin-bottom:10px}
+.empty-msg{font-size:11px;color:var(--w4)}
+
+/* ═══════════════════════════════════════
+   MARKET ANALYSIS
+═══════════════════════════════════════ */
+.market-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.market-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:22px}
+.bias-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.bias-item{background:var(--bg4);border-radius:var(--r2);padding:12px;text-align:center;border:1px solid var(--border);cursor:pointer;transition:all 0.18s}
+.bias-item.bull.sel{background:var(--gp1);border-color:var(--border-g)}
+.bias-item.bear.sel{background:var(--red-p);border-color:rgba(255,59,92,0.2)}
+.bias-item.range.sel{background:var(--amber-p);border-color:rgba(245,166,35,0.2)}
+.bias-sym{font-size:20px;margin-bottom:4px}
+.bias-label{font-size:10px;color:var(--w3);letter-spacing:1px}
+
+.tf-table{width:100%;border-collapse:collapse;margin-top:12px}
+.tf-table th{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--w4);padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);font-weight:400}
+.tf-table td{padding:11px 12px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle}
+.tf-table tr:last-child td{border-bottom:none}
+.tf-bull{color:var(--g1);font-size:10px;padding:2px 8px;background:var(--gp1);border-radius:4px;font-family:'JetBrains Mono',monospace}
+.tf-bear{color:var(--red);font-size:10px;padding:2px 8px;background:var(--red-p);border-radius:4px;font-family:'JetBrains Mono',monospace}
+.tf-range{color:var(--amber);font-size:10px;padding:2px 8px;background:var(--amber-p);border-radius:4px;font-family:'JetBrains Mono',monospace}
+.tf-na{color:var(--w4);font-size:10px;padding:2px 8px;background:var(--bg4);border-radius:4px;font-family:'JetBrains Mono',monospace}
+
+.news-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.news-item{display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--bg4);border-radius:var(--r2);border:1px solid var(--border)}
+.news-impact{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.ni-high{background:var(--red)}.ni-med{background:var(--amber)}.ni-low{background:var(--g1)}
+.news-time{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--w4);flex-shrink:0;width:44px}
+.news-text{font-size:11.5px;color:var(--w2);flex:1}
+.news-curr{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--blue);margin-left:auto;flex-shrink:0}
+
+/* ═══════════════════════════════════════
+   CHECKLIST
+═══════════════════════════════════════ */
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.check-sec{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.check-sec-head{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.check-sec-title{font-size:12px;font-weight:500;color:var(--w1);display:flex;align-items:center;gap:8px}
+.check-progress{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--g1)}
+.check-row{display:flex;align-items:center;gap:12px;padding:11px 20px;cursor:pointer;transition:background 0.12s;border-bottom:1px solid var(--border);user-select:none}
+.check-row:last-child{border-bottom:none}
+.check-row:hover{background:var(--bg3)}
+.check-box{width:17px;height:17px;border-radius:4px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all 0.18s}
+.check-row.ticked .check-box{background:var(--g1);border-color:var(--g1);color:#000}
+.check-row.ticked .check-txt{color:var(--w4);text-decoration:line-through}
+.check-txt{font-size:12px;color:var(--w2)}
+.check-footer{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding:16px 20px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r)}
+.check-score{font-family:'Playfair Display',serif;font-size:28px;font-weight:600;color:var(--g1)}
+.check-score-label{font-size:10px;color:var(--w4);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.btn-sm{padding:8px 18px;border:1px solid var(--border2);border-radius:var(--r3);color:var(--w3);font-family:'Inter',sans-serif;font-size:11px;cursor:pointer;background:transparent;transition:all 0.18s;letter-spacing:0.5px}
+.btn-sm:hover{border-color:var(--red);color:var(--red)}
+
+/* ═══════════════════════════════════════
+   ROADMAP
+═══════════════════════════════════════ */
+.roadmap-header{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.rm-meta{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px 20px}
+.rm-meta-label{font-size:9px;letter-spacing:2px;color:var(--w4);text-transform:uppercase;margin-bottom:6px}
+.rm-meta-val{font-family:'Playfair Display',serif;font-size:22px;font-weight:600;color:var(--w1)}
+.rm-meta-sub{font-size:10px;color:var(--w4);margin-top:3px}
+
+.timeline{display:flex;flex-direction:column;gap:0}
+.tm-item{display:flex;gap:0}
+.tm-spine{display:flex;flex-direction:column;align-items:center;width:52px;flex-shrink:0}
+.tm-dot{width:14px;height:14px;border-radius:50%;background:var(--bg4);border:2px solid var(--border2);flex-shrink:0;margin-top:20px;cursor:pointer;transition:all 0.25s;position:relative;z-index:2}
+.tm-dot:hover{transform:scale(1.4)}
+.tm-dot.done{background:var(--g2);border-color:var(--g2);box-shadow:0 0 12px rgba(0,196,100,0.4)}
+.tm-dot.current{background:var(--g1);border-color:var(--g1);box-shadow:0 0 20px rgba(0,232,122,0.5);animation:rmGlow 2.5s ease-in-out infinite}
+@keyframes rmGlow{0%,100%{box-shadow:0 0 12px rgba(0,232,122,0.4)}50%{box-shadow:0 0 28px rgba(0,232,122,0.8)}}
+.tm-line{width:2px;flex:1;background:var(--border);min-height:20px}
+.tm-line.filled{background:linear-gradient(to bottom,var(--g2),var(--g3))}
+.tm-card{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px 22px;margin-bottom:8px;transition:all 0.2s}
+.tm-card:hover{border-color:var(--border2)}
+.tm-card.active-rm{border-color:var(--border-g);box-shadow:0 0 24px rgba(0,232,122,0.06)}
+.tm-card.done-rm{opacity:0.5}
+.tm-phase{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--g1);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px}
+.tm-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;color:var(--w1);margin-bottom:6px}
+.tm-desc{font-size:11.5px;color:var(--w3);line-height:1.8;margin-bottom:10px}
+.tm-milestones{display:flex;flex-wrap:wrap;gap:6px}
+.tm-ms{font-size:9.5px;padding:3px 9px;border-radius:20px;background:var(--bg4);border:1px solid var(--border);color:var(--w4)}
+.tm-card.active-rm .tm-ms{background:var(--gp2);border-color:var(--border-g);color:var(--g1)}
+.tm-status{display:inline-flex;align-items:center;gap:5px;font-size:9px;margin-top:10px;padding:3px 9px;border-radius:20px;letter-spacing:0.8px;font-family:'JetBrains Mono',monospace}
+.ts-done{background:var(--gp1);color:var(--g1);border:1px solid var(--border-g)}
+.ts-now{background:rgba(0,232,122,0.08);color:var(--g1);border:1px solid rgba(0,232,122,0.15)}
+.ts-pend{background:var(--bg4);color:var(--w4);border:1px solid var(--border)}
+
+/* ═══════════════════════════════════════
+   STRATEGY
+═══════════════════════════════════════ */
+.strat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.strat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:22px;cursor:pointer;transition:all 0.2s}
+.strat-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.strat-card.open{border-color:var(--border-g)}
+.sc-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0}
+.sc-level{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--g1);letter-spacing:2px;margin-bottom:8px}
+.sc-icon{font-size:22px;margin-bottom:10px;display:block}
+.sc-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:600;color:var(--w1);margin-bottom:5px}
+.sc-preview{font-size:11px;color:var(--w3);line-height:1.6}
+.sc-toggle{width:26px;height:26px;border-radius:50%;background:var(--bg4);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--w3);flex-shrink:0;transition:all 0.25s}
+.strat-card.open .sc-toggle{background:var(--gp1);color:var(--g1);border-color:var(--border-g);transform:rotate(45deg)}
+.sc-body{display:none;border-top:1px solid var(--border);margin-top:16px;padding-top:16px;font-size:12px;color:var(--w2);line-height:1.8}
+.strat-card.open .sc-body{display:block}
+.sc-body p{margin-bottom:10px}
+.sc-body strong{color:var(--w1);font-weight:500}
+.setup-step{display:grid;grid-template-columns:36px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.setup-step:last-child{border-bottom:none}
+.ss-num{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--g1);padding-top:2px;letter-spacing:1px}
+.ss-text{font-size:12px;color:var(--w2);line-height:1.75}
+.ss-text strong{color:var(--w1);font-weight:500}
+
+/* CALLOUTS */
+.callout{border-radius:var(--r2);padding:11px 14px;margin:10px 0;font-size:11.5px;line-height:1.7;display:flex;gap:9px;align-items:flex-start}
+.ca-g{background:var(--gp1);border:1px solid rgba(0,232,122,0.15);color:rgba(0,232,122,0.9)}
+.ca-r{background:var(--red-p);border:1px solid rgba(255,59,92,0.15);color:rgba(255,100,120,0.9)}
+.ca-a{background:var(--amber-p);border:1px solid rgba(245,166,35,0.15);color:rgba(245,166,35,0.9)}
+.ca-b{background:var(--blue-p);border:1px solid rgba(74,158,255,0.15);color:rgba(120,180,255,0.9)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* RESPONSIVE */
+@media(max-width:1200px){
+  .kpi-row{grid-template-columns:repeat(3,1fr)}
+  .dash-grid{grid-template-columns:1fr 1fr}
+  .broker-grid{grid-template-columns:1fr 1fr}
+  .journal-layout{grid-template-columns:360px 1fr}
+}
+@media(max-width:960px){
+  .sidebar{width:100%;height:56px;flex-direction:row;padding:0 12px;position:fixed;bottom:0;top:auto;border-right:none;border-top:1px solid var(--border);z-index:200;justify-content:space-around;align-items:center;gap:0}
+  .brand,.nav-group-label,.sidebar-footer{display:none}
+  .nav-item{width:44px;height:44px;padding:0;justify-content:center;margin-bottom:0}
+  .nav-ic{font-size:17px;width:auto}
+  span.nav-label,.nav-badge{display:none}
+  .nav-item.active::before{display:none}
+  .main{margin-left:0;margin-bottom:56px}
+  .topbar{padding:0 18px}
+  .page{padding:18px}
+  .home-grid,.journal-layout,.weekly-layout,.market-layout{grid-template-columns:1fr}
+  .hero-grid{grid-template-columns:1fr}
+  .hero-stats-mini{display:none}
+  .hero-name{font-size:44px}
+  .kpi-row{grid-template-columns:1fr 1fr}
+  .dash-grid,.strat-grid,.tv-grid,.broker-grid,.check-grid{grid-template-columns:1fr}
+  .rules-row{grid-template-columns:1fr 1fr}
+  .f2,.f3{grid-template-columns:1fr}
+  .j-form,.week-form{position:static}
+  .roadmap-header{grid-template-columns:1fr 1fr}
+}
+@media(max-width:580px){
+  .rules-row,.kpi-row,.roadmap-header{grid-template-columns:1fr}
+  .hero-name{font-size:34px}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">APX</div>
+    <div>
+      <div class="brand-name">APEX</div>
+      <div class="brand-ver">JAYSON · v1.0</div>
+    </div>
+  </div>
+
+  <div class="nav-group-label">Vue d'ensemble</div>
+  <div class="nav-item active" onclick="nav('home',this)"><span class="nav-ic">⬡</span><span class="nav-label">Dashboard</span></div>
+  <div class="nav-item" onclick="nav('weekly',this)"><span class="nav-ic">📅</span><span class="nav-label">Suivi hebdomadaire</span></div>
+  <div class="nav-item" onclick="nav('market',this)"><span class="nav-ic">📡</span><span class="nav-label">Analyse de marché</span></div>
+
+  <div class="nav-group-label">Trading</div>
+  <div class="nav-item" onclick="nav('journal',this)"><span class="nav-ic">📓</span><span class="nav-label">Journal de trades</span></div>
+  <div class="nav-item" onclick="nav('checklist',this)"><span class="nav-ic">✓</span><span class="nav-label">Pre-trade Checklist</span></div>
+  <div class="nav-item" onclick="nav('strategy',this)"><span class="nav-ic">◆</span><span class="nav-label">Stratégies</span></div>
+
+  <div class="nav-group-label">Apprentissage</div>
+  <div class="nav-item" onclick="nav('tradingview',this)"><span class="nav-ic">📊</span><span class="nav-label">Maîtriser TradingView</span></div>
+  <div class="nav-item" onclick="nav('brokers',this)"><span class="nav-ic">🏦</span><span class="nav-label">Brokers & Comptes</span></div>
+  <div class="nav-item" onclick="nav('roadmap',this)"><span class="nav-ic">◎</span><span class="nav-label">Roadmap 10 ans</span><span class="nav-badge" id="rm-pct">0%</span></div>
+
+  <div class="sidebar-footer">
+    <div class="progress-label"><span>Progression globale</span><span id="sb-pct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="sb-fill" style="width:0%"></div></div>
+    <div class="progress-text" id="sb-phase">Phase 1 · Fondations</div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-subtitle" id="topbar-sub">Vue d'ensemble · Aujourd'hui</div>
+    </div>
+    <div class="topbar-actions">
+      <div class="badge badge-phase" id="phase-badge">Phase 1 · Démo</div>
+      <div class="badge badge-live">En direct</div>
+      <div class="clock" id="live-clock">—</div>
+    </div>
+  </div>
+
+  <!-- ══════════ HOME ══════════ -->
+  <div id="page-home" class="page active">
+    <div class="home-hero">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-eyebrow">Jayson · APEX Trading</div>
+          <div class="hero-name">Maîtrise &<br><span>Patience.</span></div>
+          <div class="hero-tagline">Discipline · Consistance · Liberté</div>
+          <div class="hero-quote">"Les marchés ne sont pas battus par l'intelligence, mais par la discipline. Chaque grand trader a d'abord été un débutant rigoureux qui ne se dérobait jamais à ses règles."</div>
+        </div>
+        <div class="hero-stats-mini">
+          <div class="mini-stat"><div class="mini-stat-label">Win Rate</div><div class="mini-stat-val a" id="hs-wr">—</div><div class="mini-stat-sub">CONSISTANCE</div></div>
+          <div class="mini-stat"><div class="mini-stat-label">Trades</div><div class="mini-stat-val w" id="hs-tot">0</div><div class="mini-stat-sub">TOTAL</div></div>
+          <div class="mini-stat"><div class="mini-stat-label">Wins</div><div class="mini-stat-val g" id="hs-w">0</div><div class="mini-stat-sub">GAGNANTS</div></div>
+          <div class="mini-stat"><div class="mini-stat-label">P&L</div><div class="mini-stat-val" id="hs-pnl" style="color:var(--w3)">0€</div><div class="mini-stat-sub">CUMULÉ</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi k-g"><div class="kpi-label">Trades gagnants</div><div class="kpi-val g" id="k-wins">0</div><div class="kpi-sub">WIN TOTAL</div></div>
+      <div class="kpi k-r"><div class="kpi-label">Trades perdants</div><div class="kpi-val r" id="k-loss">0</div><div class="kpi-sub">LOSS TOTAL</div></div>
+      <div class="kpi k-a"><div class="kpi-label">Win Rate</div><div class="kpi-val a" id="k-wr">—</div><div class="kpi-sub">CONSISTANCE</div></div>
+      <div class="kpi k-b"><div class="kpi-label">Meilleur trade</div><div class="kpi-val b" id="k-best">—</div><div class="kpi-sub">RECORD GAIN</div></div>
+      <div class="kpi k-p"><div class="kpi-label">P&L total</div><div class="kpi-val p" id="k-pnl">0€</div><div class="kpi-sub">CUMULÉ</div></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="dash-card-title">Courbe de capital (simulée)</div>
+        <div class="equity-chart">
+          <svg class="equity-svg" id="equity-svg" viewBox="0 0 400 80" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="eg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#00E87A" stop-opacity="0.2"/>
+                <stop offset="100%" stop-color="#00E87A" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path id="equity-area" fill="url(#eg)"/>
+            <path id="equity-line" fill="none" stroke="#00E87A" stroke-width="1.5"/>
+          </svg>
+        </div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-title">Heatmap — 5 dernières semaines</div>
+        <div style="font-size:9px;color:var(--w4);letter-spacing:1px;margin-bottom:8px;display:flex;gap:14px">
+          <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+        </div>
+        <div id="heatmap-wrap"></div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-title">Règles du jour</div>
+        <div id="daily-rules" style="display:flex;flex-direction:column;gap:8px;margin-top:4px"></div>
+      </div>
+    </div>
+
+    <div class="sh"><div class="sh-n">◈</div><div class="sh-t">Règles d'or — Non-négociables</div><div class="sh-l"></div></div>
+    <div class="rules-row">
+      <div class="rule-item"><div class="rule-ic">🛡</div><div class="rule-title">Risque max 1%</div><div class="rule-desc">500€ → 5€/trade max. 1 000€ → 10€/trade max. Ta survie passe avant tout profit.</div></div>
+      <div class="rule-item"><div class="rule-ic">🧊</div><div class="rule-title">Zéro vengeance</div><div class="rule-desc">2 pertes consécutives = ferme tout. Reviens demain tête reposée. Le marché attend.</div></div>
+      <div class="rule-item"><div class="rule-ic">⏱</div><div class="rule-title">Sessions actives</div><div class="rule-desc">Londres 8h–17h · NY 13h–22h. Overlap 13h–17h = meilleure liquidité. Hors fenêtre = pas de trade.</div></div>
+      <div class="rule-item"><div class="rule-ic">📰</div><div class="rule-title">Évite les news majeures</div><div class="rule-desc">NFP, FOMC, CPI, BCE. Ferme avant. La volatilité news tue les meilleurs setups techniques.</div></div>
+    </div>
+  </div>
+
+  <!-- ══════════ WEEKLY ══════════ -->
+  <div id="page-weekly" class="page">
+    <div class="sh"><div class="sh-n">02</div><div class="sh-t">Suivi hebdomadaire</div><div class="sh-l"></div><button class="sh-btn" onclick="exportWeekly()">↓ Exporter</button></div>
+    <div class="weekly-layout">
+      <div class="week-form card" style="padding:26px">
+        <span class="form-section-title">Bilan de semaine</span>
+        <div class="form-heading">Enregistrer ma semaine</div>
+        <div class="f2">
+          <div class="fg"><label class="fl">Semaine du</label><input type="date" id="w-date"></div>
+          <div class="fg"><label class="fl">Capital fin de semaine (€)</label><input type="number" id="w-capital" placeholder="500"></div>
+        </div>
+        <div class="f3">
+          <div class="fg"><label class="fl">Trades total</label><input type="number" id="w-trades" placeholder="0" min="0"></div>
+          <div class="fg"><label class="fl">Gains</label><input type="number" id="w-wins" placeholder="0" min="0"></div>
+          <div class="fg"><label class="fl">Pertes</label><input type="number" id="w-losses" placeholder="0" min="0"></div>
+        </div>
+        <div class="fg"><label class="fl">P&L de la semaine (€)</label><input type="number" id="w-pnl" placeholder="+25 ou -10" step="0.01"></div>
+        <div class="fg"><label class="fl">Meilleur setup utilisé</label>
+          <select id="w-setup"><option>Order Block Retest</option><option>Liquidity Sweep</option><option>FVG Fill</option><option>BOS + Retest</option><option>Support/Résistance</option><option>Autre</option></select>
+        </div>
+        <div class="fg"><label class="fl">État mental dominant</label>
+          <select id="w-mood"><option>😌 Calme et discipliné</option><option>💪 Confiant et précis</option><option>😰 Anxieux, trop actif</option><option>😤 Frustré après pertes</option><option>🤩 Overconfident</option><option>😴 Fatigué, distrait</option></select>
+        </div>
+        <div class="fg"><label class="fl">Ce qui a bien fonctionné</label><textarea id="w-good" placeholder="Tes forces cette semaine..."></textarea></div>
+        <div class="fg"><label class="fl">Ce qui doit s'améliorer</label><textarea id="w-improve" placeholder="Tes axes d'amélioration..."></textarea></div>
+        <div class="fg"><label class="fl">Objectif semaine prochaine</label><textarea id="w-goal" placeholder="1 objectif concret et mesurable..."></textarea></div>
+        <button class="btn btn-g" onclick="addWeek()">+ Enregistrer cette semaine</button>
+      </div>
+      <div class="week-entries" id="week-entries-list">
+        <div class="card" style="padding:52px 20px;text-align:center">
+          <div style="font-size:28px;opacity:0.2;margin-bottom:10px">📅</div>
+          <div style="font-size:11px;color:var(--w4)">Aucun bilan enregistré — commence dès cette semaine</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ MARKET ══════════ -->
+  <div id="page-market" class="page">
+    <div class="sh"><div class="sh-n">03</div><div class="sh-t">Analyse de marché</div><div class="sh-l"></div></div>
+    <div class="market-layout">
+      <div class="market-card">
+        <div class="dash-card-title">Biais directionnel — Multi-paires</div>
+        <table class="tf-table">
+          <thead><tr><th>Paire</th><th>Daily</th><th>H4</th><th>H1</th><th>Biais</th><th>Action</th></tr></thead>
+          <tbody id="bias-table-body"></tbody>
+        </table>
+      </div>
+      <div class="market-card">
+        <div class="dash-card-title">Économique — Événements clés</div>
+        <div style="font-size:11px;color:var(--w4);margin-bottom:12px">Vérifie <a href="https://www.forexfactory.com/calendar" target="_blank" style="color:var(--blue);text-decoration:none">Forex Factory</a> chaque matin avant de trader.</div>
+        <div class="news-list" id="news-list"></div>
+      </div>
+    </div>
+
+    <div class="sh"><div class="sh-n">◈</div><div class="sh-t">Top-Down Analysis — Comment procéder</div><div class="sh-l"></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+      <div class="card" style="padding:20px 22px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--g1);letter-spacing:2px;margin-bottom:10px">ÉTAPE 01 · MONTHLY/WEEKLY</div>
+        <div style="font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--w1);margin-bottom:8px">Macro-structure</div>
+        <div style="font-size:11.5px;color:var(--w3);line-height:1.75">Quel est le régime de marché global ? HTF bullish = cherche uniquement des longs sur les timeframes inférieurs. Cette analyse prime sur tout.</div>
+      </div>
+      <div class="card" style="padding:20px 22px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--g1);letter-spacing:2px;margin-bottom:10px">ÉTAPE 02 · DAILY/H4</div>
+        <div style="font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--w1);margin-bottom:8px">Zones d'intérêt</div>
+        <div style="font-size:11.5px;color:var(--w3);line-height:1.75">Identifie Order Blocks, Fair Value Gaps, niveaux de liquidité (equal highs/lows), supports et résistances majeurs. Ce sont tes cibles.</div>
+      </div>
+      <div class="card" style="padding:20px 22px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--g1);letter-spacing:2px;margin-bottom:10px">ÉTAPE 03 · H1/M15</div>
+        <div style="font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--w1);margin-bottom:8px">Entrée de précision</div>
+        <div style="font-size:11.5px;color:var(--w3);line-height:1.75">Attends que le prix arrive en zone. Cherche un BOS + retest ou un liquidity sweep + reversal. La confirmation = bougie d'inversion claire.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ JOURNAL ══════════ -->
+  <div id="page-journal" class="page">
+    <div class="sh"><div class="sh-n">04</div><div class="sh-t">Journal de trading</div><div class="sh-l"></div><button class="sh-btn" onclick="exportCSV()">↓ Export CSV</button></div>
+    <div class="journal-layout">
+      <div class="j-form">
+        <span class="form-section-title">Nouveau trade</span>
+        <div class="form-heading">Enregistrer une position</div>
+        <div class="f2">
+          <div class="fg"><label class="fl">Date</label><input type="date" id="t-date"></div>
+          <div class="fg"><label class="fl">Heure</label><input type="text" id="t-time" placeholder="08:45"></div>
+        </div>
+        <div class="f2">
+          <div class="fg"><label class="fl">Paire</label>
+            <select id="t-pair"><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>XAU/USD</option><option>GBP/JPY</option><option>USD/CHF</option><option>AUD/USD</option><option>NAS100</option><option>US30</option><option>BTC/USD</option></select>
+          </div>
+          <div class="fg"><label class="fl">Direction</label>
+            <select id="t-dir"><option value="BUY">BUY — Long</option><option value="SELL">SELL — Short</option></select>
+          </div>
+        </div>
+        <div class="f3">
+          <div class="fg"><label class="fl">Entrée</label><input type="number" id="t-entry" placeholder="1.08500" step="0.00001" oninput="calcRR()"></div>
+          <div class="fg"><label class="fl">Stop-Loss</label><input type="number" id="t-sl" placeholder="1.08300" step="0.00001" oninput="calcRR()"></div>
+          <div class="fg"><label class="fl">Take-Profit</label><input type="number" id="t-tp" placeholder="1.08900" step="0.00001" oninput="calcRR()"></div>
+        </div>
+        <div class="rr-calc">
+          <div class="rr-calc-title">Calculateur R:R en temps réel</div>
+          <div class="rr-row"><span class="rr-label">Distance SL</span><span class="rr-val" id="rr-sl-dist">—</span></div>
+          <div class="rr-row"><span class="rr-label">Distance TP</span><span class="rr-val" id="rr-tp-dist">—</span></div>
+          <div class="rr-ratio" id="rr-display">R:R —</div>
+        </div>
+        <div class="f2">
+          <div class="fg"><label class="fl">Session</label>
+            <select id="t-session"><option>Londres</option><option>New York</option><option>Overlap LDN/NY</option><option>Asie</option></select>
+          </div>
+          <div class="fg"><label class="fl">Setup</label>
+            <select id="t-setup"><option>Order Block Retest</option><option>Liquidity Sweep</option><option>FVG Fill</option><option>BOS + Retest</option><option>Support/Résistance</option><option>Trend Continuation</option><option>Breakout</option><option>Autre</option></select>
+          </div>
+        </div>
+        <div class="f2">
+          <div class="fg"><label class="fl">Timeframe principal</label>
+            <select id="t-tf"><option>M15</option><option>M30</option><option>H1</option><option>H4</option><option>Daily</option></select>
+          </div>
+          <div class="fg"><label class="fl">Résultat (€)</label><input type="number" id="t-pnl" placeholder="+25 ou -10" step="0.01"></div>
+        </div>
+        <div class="f2">
+          <div class="fg"><label class="fl">Émotion avant</label>
+            <select id="t-emotion"><option>😌 Calme</option><option>💪 Confiant</option><option>🤩 Enthousiaste</option><option>😰 Anxieux</option><option>😤 Frustré</option><option>😴 Fatigué</option><option>🤔 Incertain</option></select>
+          </div>
+          <div class="fg"><label class="fl">Issue</label>
+            <select id="t-outcome"><option value="win">WIN</option><option value="loss">LOSS</option><option value="be">BREAKEVEN</option></select>
+          </div>
+        </div>
+        <div class="fg" style="margin-bottom:18px"><label class="fl">Notes & Leçons</label><textarea id="t-notes" placeholder="Analyse, erreurs, ce que tu referas ou éviteras..."></textarea></div>
+        <button class="btn btn-g" onclick="addTrade()">+ Enregistrer le trade</button>
+      </div>
+
+      <div>
+        <div class="history-wrap">
+          <div class="history-top">
+            <div class="history-title">Historique des trades</div>
+            <div class="history-filters">
+              <button class="filter-btn active" onclick="filterTrades('all',this)">Tous</button>
+              <button class="filter-btn" onclick="filterTrades('win',this)">Wins</button>
+              <button class="filter-btn" onclick="filterTrades('loss',this)">Losses</button>
+              <button class="filter-btn" onclick="filterTrades('be',this)">BE</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="trade-table">
+              <thead><tr><th>Date</th><th>Heure</th><th>Paire</th><th>Dir.</th><th>TF</th><th>Setup</th><th>Session</th><th>Émotion</th><th>P&L</th><th>Issue</th><th></th></tr></thead>
+              <tbody id="trades-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ CHECKLIST ══════════ -->
+  <div id="page-checklist" class="page">
+    <div class="sh"><div class="sh-n">05</div><div class="sh-t">Pre-trade Checklist</div><div class="sh-l"></div></div>
+    <p style="font-size:12px;color:var(--w4);margin-bottom:22px">Complète <strong style="color:var(--w2)">chaque case</strong> avant chaque trade. Score inférieur à 100% = pas de trade.</p>
+    <div class="check-grid">
+      <div class="check-sec">
+        <div class="check-sec-head"><span class="check-sec-title">📊 Analyse de marché</span><span class="check-progress" id="cp-0">0/4</span></div>
+        <div class="check-items" data-group="0">
+          <div class="check-row" onclick="tick(this,0)"><div class="check-box"></div><span class="check-txt">Tendance Daily identifiée (bull/bear/range)</span></div>
+          <div class="check-row" onclick="tick(this,0)"><div class="check-box"></div><span class="check-txt">Structure H4 confirmée et zones marquées</span></div>
+          <div class="check-row" onclick="tick(this,0)"><div class="check-box"></div><span class="check-txt">Order Blocks et FVG actifs identifiés</span></div>
+          <div class="check-row" onclick="tick(this,0)"><div class="check-box"></div><span class="check-txt">Setup aligné avec la tendance HTF</span></div>
+        </div>
+      </div>
+      <div class="check-sec">
+        <div class="check-sec-head"><span class="check-sec-title">⚖️ Gestion du risque</span><span class="check-progress" id="cp-1">0/4</span></div>
+        <div class="check-items" data-group="1">
+          <div class="check-row" onclick="tick(this,1)"><div class="check-box"></div><span class="check-txt">Stop-Loss défini et placé avant l'entrée</span></div>
+          <div class="check-row" onclick="tick(this,1)"><div class="check-box"></div><span class="check-txt">Risque ≤ 1% de la balance</span></div>
+          <div class="check-row" onclick="tick(this,1)"><div class="check-box"></div><span class="check-txt">Take-Profit à minimum 1:2 R:R</span></div>
+          <div class="check-row" onclick="tick(this,1)"><div class="check-box"></div><span class="check-txt">Calendrier économique vérifié (Forex Factory)</span></div>
+        </div>
+      </div>
+      <div class="check-sec">
+        <div class="check-sec-head"><span class="check-sec-title">🧠 Psychologie</span><span class="check-progress" id="cp-2">0/4</span></div>
+        <div class="check-items" data-group="2">
+          <div class="check-row" onclick="tick(this,2)"><div class="check-box"></div><span class="check-txt">Je suis calme, reposé, dans un bon état</span></div>
+          <div class="check-row" onclick="tick(this,2)"><div class="check-box"></div><span class="check-txt">Je ne trade pas par vengeance ou FOMO</span></div>
+          <div class="check-row" onclick="tick(this,2)"><div class="check-box"></div><span class="check-txt">Pas de 2 pertes consécutives aujourd'hui</span></div>
+          <div class="check-row" onclick="tick(this,2)"><div class="check-box"></div><span class="check-txt">Je trade un setup plan — pas une impulsion</span></div>
+        </div>
+      </div>
+      <div class="check-sec">
+        <div class="check-sec-head"><span class="check-sec-title">🎯 Confirmation d'entrée</span><span class="check-progress" id="cp-3">0/4</span></div>
+        <div class="check-items" data-group="3">
+          <div class="check-row" onclick="tick(this,3)"><div class="check-box"></div><span class="check-txt">Bougie de confirmation claire (rejet, englobante)</span></div>
+          <div class="check-row" onclick="tick(this,3)"><div class="check-box"></div><span class="check-txt">Dans une killzone active (LDN 7h-9h ou NY 13h-15h)</span></div>
+          <div class="check-row" onclick="tick(this,3)"><div class="check-box"></div><span class="check-txt">R:R favorable ≥ 1:2</span></div>
+          <div class="check-row" onclick="tick(this,3)"><div class="check-box"></div><span class="check-txt">Pas de news rouge dans les 30 prochaines minutes</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="check-footer">
+      <div><div class="check-score" id="check-score">0/16</div><div class="check-score-label">Score de préparation</div></div>
+      <div style="font-size:24px;font-family:'Playfair Display',serif;font-weight:600" id="check-verdict">⛔ Pas encore</div>
+      <button class="btn-sm" onclick="resetChecks()">↺ Réinitialiser</button>
+    </div>
+  </div>
+
+  <!-- ══════════ STRATEGY ══════════ -->
+  <div id="page-strategy" class="page">
+    <div class="sh"><div class="sh-n">06</div><div class="sh-t">Stratégies & Setups</div><div class="sh-l"></div></div>
+    <div class="strat-grid">
+
+      <div class="strat-card" onclick="toggleStrat(this)">
+        <div class="sc-head"><div><div class="sc-level">NIVEAU 1 · DÉBUTANT</div><span class="sc-icon">🏗</span><div class="sc-title">Top-Down Multi-Timeframe</div><div class="sc-preview">La base absolue. Analyse du Daily au M15.</div></div><div class="sc-toggle">+</div></div>
+        <div class="sc-body">
+          <div class="setup-step"><div class="ss-num">D</div><div class="ss-text"><strong>Daily :</strong> Identifie trend principale. HH+HL = bull. LL+LH = bear. Range = attends.</div></div>
+          <div class="setup-step"><div class="ss-num">H4</div><div class="ss-text"><strong>H4 :</strong> Confirme structure. Marque OB majeurs, FVG, equal highs/lows (liquidité).</div></div>
+          <div class="setup-step"><div class="ss-num">H1</div><div class="ss-text"><strong>H1 :</strong> Cherche Break of Structure dans le sens du Daily. C'est ton signal d'alerte.</div></div>
+          <div class="setup-step"><div class="ss-num">M15</div><div class="ss-text"><strong>M15 :</strong> Entrée de précision sur retest + bougie de confirmation.</div></div>
+          <div class="callout ca-g">✅ Règle absolue : les 3 TF alignés = trade valide. Un seul contre = pas de trade.</div>
+        </div>
+      </div>
+
+      <div class="strat-card" onclick="toggleStrat(this)">
+        <div class="sc-head"><div><div class="sc-level">NIVEAU 1 · DÉBUTANT</div><span class="sc-icon">📦</span><div class="sc-title">Order Block Retest</div><div class="sc-preview">Le setup le plus fiable pour les 6 premiers mois.</div></div><div class="sc-toggle">+</div></div>
+        <div class="sc-body">
+          <div class="setup-step"><div class="ss-num">01</div><div class="ss-text">Mouvement impulsif fort dans une direction (bougie ou série de bougies).</div></div>
+          <div class="setup-step"><div class="ss-num">02</div><div class="ss-text">Identifie le <strong>dernier chandelier opposé</strong> avant le mouvement = Order Block.</div></div>
+          <div class="setup-step"><div class="ss-num">03</div><div class="ss-text">Attends le pullback vers cette zone.</div></div>
+          <div class="setup-step"><div class="ss-num">04</div><div class="ss-text">Bougie de confirmation dans le sens initial → entre. SL sous/au-dessus du OB.</div></div>
+          <div class="callout ca-g">🎯 Maîtrise CE SEUL setup pendant 3 mois avant tout autre. Profondeur > largeur.</div>
+        </div>
+      </div>
+
+      <div class="strat-card" onclick="toggleStrat(this)">
+        <div class="sc-head"><div><div class="sc-level">NIVEAU 2 · INTERMÉDIAIRE</div><span class="sc-icon">💧</span><div class="sc-title">Liquidity Sweep + Reversal</div><div class="sc-preview">Comprendre la manipulation institutionnelle.</div></div><div class="sc-toggle">+</div></div>
+        <div class="sc-body">
+          <p>Les institutions ont besoin de <strong>liquidité</strong> pour remplir leurs ordres massifs. Elles "chassent" les stops retail avant d'inverser.</p>
+          <div class="setup-step"><div class="ss-num">01</div><div class="ss-text">Repère les <strong>equal highs/lows</strong> visibles = pool de liquidité.</div></div>
+          <div class="setup-step"><div class="ss-num">02</div><div class="ss-text">Le prix dépasse brièvement ce niveau (sweep) — stops activés.</div></div>
+          <div class="setup-step"><div class="ss-num">03</div><div class="ss-text">Retour violent à l'intérieur de la range = signal d'entrée.</div></div>
+          <div class="callout ca-a">⚡ Ce setup donne les mouvements les plus explosifs — mais nécessite expérience pour l'identifier en temps réel.</div>
+        </div>
+      </div>
+
+      <div class="strat-card" onclick="toggleStrat(this)">
+        <div class="sc-head"><div><div class="sc-level">NIVEAU 2 · INTERMÉDIAIRE</div><span class="sc-icon">🌫</span><div class="sc-title">Fair Value Gap (FVG)</div><div class="sc-preview">Combler les inefficiences de prix.</div></div><div class="sc-toggle">+</div></div>
+        <div class="sc-body">
+          <p>Un FVG se forme quand 3 bougies consécutives créent un <strong>espace de prix non couvert</strong> entre la première et la troisième. Le marché tend à revenir le combler.</p>
+          <div class="setup-step"><div class="ss-num">ID</div><div class="ss-text">Bougie 1 haute + Bougie 3 basse = zone FVG bullish. Inverse pour bearish.</div></div>
+          <div class="setup-step"><div class="ss-num">TP</div><div class="ss-text">Le TP est souvent la fin du FVG (50% ou 100% comblement).</div></div>
+          <div class="callout ca-b">📌 Les FVG H4/Daily sont les plus fiables. Sur M1/M5 = bruit, pas du signal.</div>
+        </div>
+      </div>
+
+      <div class="strat-card" onclick="toggleStrat(this)">
+        <div class="sc-head"><div><div class="sc-level">NIVEAU 3 · AVANCÉ</div><span class="sc-icon">🏛</span><div class="sc-title">Gestion active de position</div><div class="sc-preview">Maximiser les gains, minimiser les pertes.</div></div><div class="sc-toggle">+</div></div>
+        <div class="sc-body">
+          <div class="setup-step"><div class="ss-num">BE</div><div class="ss-text">À <strong>1:1 R:R</strong>, déplace le SL au breakeven. Position gratuite.</div></div>
+          <div class="setup-step"><div class="ss-num">50%</div><div class="ss-text">Ferme 50% à <strong>1:2 R:R</strong>. Laisse 50% courir avec trailing stop.</div></div>
+          <div class="setup-step"><div class="ss-num">TRAIL</div><div class="ss-text">Trailing stop basé sur la structure (swing lows/highs) — pas sur un pourcentage fixe.</div></div>
+          <div class="callout ca-r">🚫 Ne déplace JAMAIS le SL dans la mauvaise direction. C'est la règle la plus violée.</div>
+        </div>
+      </div>
+
+      <div class="strat-card" onclick="toggleStrat(this)">
+        <div class="sc-head"><div><div class="sc-level">NIVEAU 3 · AVANCÉ</div><span class="sc-icon">🧮</span><div class="sc-title">Calcul de taille de position</div><div class="sc-preview">La science derrière chaque trade.</div></div><div class="sc-toggle">+</div></div>
+        <div class="sc-body">
+          <p><strong>Formule universelle :</strong></p>
+          <p>Taille = (Balance × Risque%) ÷ (Distance SL en pips × Valeur pip)</p>
+          <div class="setup-step"><div class="ss-num">Ex</div><div class="ss-text">Balance 1000€ · Risque 1% = 10€ max · SL 20 pips · EUR/USD micro = 0.10€/pip → <strong>5 micro-lots</strong></div></div>
+          <div class="setup-step"><div class="ss-num">Pip</div><div class="ss-text">EUR/USD Micro-lot (1k) = 0.10$/pip · Mini-lot (10k) = 1$/pip · Standard (100k) = 10$/pip</div></div>
+          <div class="callout ca-g">🌿 En démo et pendant les 12 premiers mois : micro-lots uniquement. Toujours.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════ TRADINGVIEW ══════════ -->
+  <div id="page-tradingview" class="page">
+    <div class="sh"><div class="sh-n">07</div><div class="sh-t">Maîtriser TradingView</div><div class="sh-l"></div></div>
+    <div class="callout ca-b" style="margin-bottom:24px">🔗 Crée ton compte gratuit sur <a href="https://www.tradingview.com" target="_blank" style="color:var(--blue)">tradingview.com</a> — c'est l'outil #1 mondial de charting utilisé par les pros et les débutants.</div>
+    <div class="tv-grid">
+
+      <div class="tv-card" onclick="toggleTV(this)">
+        <div class="tv-head"><div class="tv-meta"><div class="tv-badge">MODULE 01</div><span class="tv-icon">🖥</span><div class="tv-title">Interface & Navigation</div><div class="tv-preview">Découvrir tous les éléments de l'écran.</div></div><div class="tv-toggle">+</div></div>
+        <div class="tv-body">
+          <p><strong>Barre du haut :</strong> Choix de la paire, timeframe, type de graphique (utilise Chandelier japonais = Heikin-Ashi pour débutants).</p>
+          <p><strong>Barre gauche :</strong> Outils de dessin. Les plus utiles : Trait horizontal, Trait de tendance, Rectangle (pour les OB), Fourche d'Andrews.</p>
+          <p><strong>Panneau droit :</strong> Indicateurs actifs. Clique sur ⚙ pour modifier. Garde-en 2 maximum.</p>
+          <p><strong>Panneau bas :</strong> Liste de surveillance (watchlist). Ajoute tes paires préférées.</p>
+          <div class="callout ca-g">🎯 Commence avec le plan gratuit. Il couvre 100% des besoins d'un débutant.</div>
+        </div>
+      </div>
+
+      <div class="tv-card" onclick="toggleTV(this)">
+        <div class="tv-head"><div class="tv-meta"><div class="tv-badge">MODULE 02</div><span class="tv-icon">⌨️</span><div class="tv-title">Raccourcis essentiels</div><div class="tv-preview">Travailler 10x plus vite.</div></div><div class="tv-toggle">+</div></div>
+        <div class="tv-body">
+          <div class="shortcut-grid">
+            <div class="sc-item"><span class="sc-key">Alt+H</span><span class="sc-desc">Trait horizontal</span></div>
+            <div class="sc-item"><span class="sc-key">Alt+T</span><span class="sc-desc">Trait de tendance</span></div>
+            <div class="sc-item"><span class="sc-key">Alt+R</span><span class="sc-desc">Rectangle</span></div>
+            <div class="sc-item"><span class="sc-key">Alt+F</span><span class="sc-desc">Fibonacci retracement</span></div>
+            <div class="sc-item"><span class="sc-key">Ctrl+Z</span><span class="sc-desc">Annuler le dernier tracé</span></div>
+            <div class="sc-item"><span class="sc-key">Ctrl+S</span><span class="sc-desc">Sauvegarder le graphique</span></div>
+            <div class="sc-item"><span class="sc-key">1–9</span><span class="sc-desc">Changer timeframe vite</span></div>
+            <div class="sc-item"><span class="sc-key">Esc</span><span class="sc-desc">Désactiver outil actif</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tv-card" onclick="toggleTV(this)">
+        <div class="tv-head"><div class="tv-meta"><div class="tv-badge">MODULE 03</div><span class="tv-icon">📈</span><div class="tv-title">Indicateurs recommandés</div><div class="tv-preview">Lesquels utiliser — et lesquels éviter.</div></div><div class="tv-toggle">+</div></div>
+        <div class="tv-body">
+          <p><strong>À utiliser :</strong></p>
+          <p>• <strong>EMA 20/50/200</strong> — Direction de tendance et supports dynamiques.<br>• <strong>Volume</strong> — Confirme la force d'un mouvement.<br>• <strong>RSI (14)</strong> — Zones de survente/surachat pour timing.</p>
+          <p><strong>À éviter au début :</strong></p>
+          <p>Stochastique, MACD, Bollinger Bands, Williams %R... — trop d'indicateurs = paralysie. La <strong>Price Action pure</strong> est plus efficace.</p>
+          <div class="callout ca-a">⚡ Règle : 0 à 2 indicateurs maximum. Le prix lui-même est l'indicateur le plus honnête.</div>
+        </div>
+      </div>
+
+      <div class="tv-card" onclick="toggleTV(this)">
+        <div class="tv-head"><div class="tv-meta"><div class="tv-badge">MODULE 04</div><span class="tv-icon">⏪</span><div class="tv-title">Replay & Backtesting</div><div class="tv-preview">Tester sans risquer un centime.</div></div><div class="tv-toggle">+</div></div>
+        <div class="tv-body">
+          <p>Le <strong>Replay de graphique</strong> (icône ▶ en haut) te permet de rejouer l'historique des prix comme si tu y étais en temps réel.</p>
+          <p><strong>Protocole de backtesting :</strong></p>
+          <div class="setup-step"><div class="ss-num">01</div><div class="ss-text">Remonte 1-2 ans en arrière sur EUR/USD H1.</div></div>
+          <div class="setup-step"><div class="ss-num">02</div><div class="ss-text">Active le Replay. Avance bougie par bougie.</div></div>
+          <div class="setup-step"><div class="ss-num">03</div><div class="ss-text">Identifie tes setups et "prends" le trade mentalement.</div></div>
+          <div class="setup-step"><div class="ss-num">04</div><div class="ss-text">Note dans un tableur : date, direction, résultat, R:R.</div></div>
+          <div class="callout ca-g">🎯 Objectif : 100 trades backtestés avant de trader en démo. La confiance vient des données.</div>
+        </div>
+      </div>
+
+      <div class="tv-card" onclick="toggleTV(this)">
+        <div class="tv-head"><div class="tv-meta"><div class="tv-badge">MODULE 05</div><span class="tv-icon">📐</span><div class="tv-title">Dessiner les zones clés</div><div class="tv-preview">OB, FVG, supports, résistances.</div></div><div class="tv-toggle">+</div></div>
+        <div class="tv-body">
+          <p><strong>Order Block :</strong> Utilise l'outil Rectangle. Colore en bleu (bull OB) ou rouge (bear OB). Opacité à 20%.</p>
+          <p><strong>FVG :</strong> Rectangle entre la high de la bougie 1 et la low de la bougie 3. Couleur jaune, opacité 15%.</p>
+          <p><strong>Support/Résistance :</strong> Trait horizontal sur les zones à fort volume passé.</p>
+          <p><strong>Liquidité :</strong> Trait pointillé sur les equal highs/lows. Ce sont les cibles institutionnelles.</p>
+          <div class="callout ca-b">💡 Organise ton graphique avec des couleurs cohérentes. Un graphique propre = esprit clair.</div>
+        </div>
+      </div>
+
+      <div class="tv-card" onclick="toggleTV(this)">
+        <div class="tv-head"><div class="tv-meta"><div class="tv-badge">MODULE 06</div><span class="tv-icon">🔔</span><div class="tv-title">Alertes & Watchlist pro</div><div class="tv-preview">Ne plus coller à son écran.</div></div><div class="tv-toggle">+</div></div>
+        <div class="tv-body">
+          <p><strong>Créer une alerte :</strong> Clic droit sur le graphique → "Ajouter une alerte". Tu reçois une notif quand le prix atteint ta zone.</p>
+          <p><strong>Watchlist efficace :</strong> Maximum 6-8 paires. EUR/USD, GBP/USD, USD/JPY, XAU/USD, GBP/JPY, NAS100.</p>
+          <p><strong>Multi-graphique :</strong> Icône grille en haut à droite. Mets EUR/USD Daily + H4 + H1 côte à côte.</p>
+          <div class="callout ca-g">🎯 Configure des alertes sur tes zones OB/FVG. Tu n'as plus besoin de surveiller l'écran — le marché te prévient.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════ BROKERS ══════════ -->
+  <div id="page-brokers" class="page">
+    <div class="sh"><div class="sh-n">08</div><div class="sh-t">Brokers & Comptes</div><div class="sh-l"></div></div>
+
+    <div class="callout ca-a" style="margin-bottom:24px">⚠️ Choisis toujours un broker <strong>régulé</strong> (FCA, ASIC, CySEC, AMF). Un broker non régulé = risque de ne jamais revoir ton argent.</div>
+
+    <div class="sh" style="margin-top:0"><div class="sh-n">◈</div><div class="sh-t">Brokers recommandés</div><div class="sh-l"></div></div>
+    <div class="broker-grid">
+
+      <div class="broker-card recommended">
+        <div class="broker-rec-badge">✓ TOP DÉBUTANT</div>
+        <div class="broker-logo">BROKER #1</div>
+        <div class="broker-name">Pepperstone</div>
+        <div class="broker-type">ECN · Régulé FCA / ASIC / CySEC</div>
+        <div class="broker-stats">
+          <div class="bs-item"><div class="bs-label">Spread EUR/USD</div><div class="bs-val">0.0 à 1.0 pip</div></div>
+          <div class="bs-item"><div class="bs-label">Dépôt min.</div><div class="bs-val">200 USD</div></div>
+          <div class="bs-item"><div class="bs-label">Levier max</div><div class="bs-val">1:30 (EU)</div></div>
+          <div class="bs-item"><div class="bs-label">Plateformes</div><div class="bs-val">MT4/MT5/cTrader</div></div>
+        </div>
+        <div class="broker-pros-cons">
+          <div class="bpc-item"><span class="bpc-plus">+</span><span>Exécution ultra-rapide, spreads parmi les plus bas</span></div>
+          <div class="bpc-item"><span class="bpc-plus">+</span><span>Compte démo illimité disponible</span></div>
+          <div class="bpc-item"><span class="bpc-plus">+</span><span>Support client réactif en français</span></div>
+          <div class="bpc-item"><span class="bpc-minus">−</span><span>Pas de bureau FR physique</span></div>
+        </div>
+        <a href="https://www.pepperstone.com" target="_blank" class="broker-link">Visiter le site ↗</a>
+      </div>
+
+      <div class="broker-card recommended">
+        <div class="broker-rec-badge">✓ POPULAIRE SMC</div>
+        <div class="broker-logo">BROKER #2</div>
+        <div class="broker-name">IC Markets</div>
+        <div class="broker-type">ECN · Régulé ASIC / FSA</div>
+        <div class="broker-stats">
+          <div class="bs-item"><div class="bs-label">Spread EUR/USD</div><div class="bs-val">0.0 à 0.8 pip</div></div>
+          <div class="bs-item"><div class="bs-label">Dépôt min.</div><div class="bs-val">200 USD</div></div>
+          <div class="bs-item"><div class="bs-label">Levier max</div><div class="bs-val">1:500 (offshore)</div></div>
+          <div class="bs-item"><div class="bs-label">Plateformes</div><div class="bs-val">MT4/MT5/cTrader</div></div>
+        </div>
+        <div class="broker-pros-cons">
+          <div class="bpc-item"><span class="bpc-plus">+</span><span>Spreads raw parmi les plus compétitifs</span></div>
+          <div class="bpc-item"><span class="bpc-plus">+</span><span>Très utilisé par les traders SMC/ICT</span></div>
+          <div class="bpc-item"><span class="bpc-plus">+</span><span>Démo disponible, large gamme d'actifs</span></div>
+          <div class="bpc-item"><span class="bpc-minus">−</span><span>Pas régulé en France (utilise entité ASIC)</span></div>
+        </div>
+        <a href="https://www.icmarkets.com" target="_blank" class="broker-link">Visiter le site ↗</a>
+      </div>
+
+      <div class="broker-card">
+        <div class="broker-logo">BROKER #3</div>
+        <div class="broker-name">XTB</div>
+        <div class="broker-type">Market Maker · Régulé FCA / KNF / CySEC</div>
+        <div class="broker-stats">
+          <div class="bs-item"><div class="bs-label">Spread EUR/USD</div><div class="bs-val">0.8 à 1.5 pip</div></div>
+          <div class="bs-item"><div class="bs-label">Dépôt min.</div><div class="bs-val">0 € (pas de min.)</div></div>
+          <div class="bs-item"><div class="bs-label">Levier max</div><div class="bs-val">1:30 (EU)</div></div>
+          <div class="bs-item"><div class="bs-label">Plateformes</div><div class="bs-val">xStation 5</div></div>
+        </div>
+        <div class="broker-pros-cons">
+          <div class="bpc-item"><span class="bpc-plus">+</span><span>Régulé AMF France, excellent pour débutants FR</span></div>
+          <div class="bpc-item"><span class="bpc-plus">+</span><span>Formation intégrée et support FR de qualité</span></div>
+          <div class="bpc-item"><span class="bpc-plus">+</span><span>Pas de dépôt minimum</span></div>
+          <div class="bpc-item"><span class="bpc-minus">−</span><span>Spreads un peu plus larges que ECN</span></div>
+        </div>
+        <a href="https://www.xtb.com/fr" target="_blank" class="broker-link">Visiter le site ↗</a>
+      </div>
+
+      <div class="broker-card">
+        <div class="broker-logo">PROP FIRM #1</div>
+        <div class="broker-name">FTMO</div>
+        <div class="broker-type">Prop Firm · Prague, CZ</div>
+        <div class="broker-stats">
+          <div class="bs-item"><div class="bs-label">Comptes</div><div class="bs-val">10k à 200k$</div></div>
+          <div class="bs-item"><div class="bs-label">Split profits</div><div class="bs-val">80–90%</div></div>
+          <div class="bs-item"><div class="bs-label">Drawdown max</div><div class="bs-val">10% (daily 5%)</div></div>
+          <div class="bs-item"><div class="bs-label">Challenge</div><div class="bs-val">155€ à 1080€</div></div>
+        </div>
+        <div class="broker-pros-cons">
+          <div class="bpc-item"><span class="bpc-plus">+</span><span>La prop firm la plus réputée au monde</span></div>
+          <div class="bpc-item"><span class="bpc-plus">+</span><span>Paiements fiables, communauté énorme</span></div>
+          <div class="bpc-item"><span class="bpc-plus">+</span><span>Phase 2 puis compte financé</span></div>
+          <div class="bpc-item"><span class="bpc-minus">−</span><span>À explorer seulement après 1-2 ans de consistance</span></div>
+        </div>
+        <a href="https://ftmo.com/fr/" target="_blank" class="broker-link">Visiter le site ↗</a>
+      </div>
+
+      <div class="broker-card">
+        <div class="broker-logo">PROP FIRM #2</div>
+        <div class="broker-name">The Funded Trader</div>
+        <div class="broker-type">Prop Firm · US Based</div>
+        <div class="broker-stats">
+          <div class="bs-item"><div class="bs-label">Comptes</div><div class="bs-val">5k à 400k$</div></div>
+          <div class="bs-item"><div class="bs-label">Split profits</div><div class="bs-val">jusqu'à 90%</div></div>
+          <div class="bs-item"><div class="bs-label">Drawdown max</div><div class="bs-val">12% (daily 6%)</div></div>
+          <div class="bs-item"><div class="bs-label">Challenge</div><div class="bs-val">80$ à 850$</div></div>
+        </div>
+        <div class="broker-pros-cons">
+          <div class="bpc-item"><span class="bpc-plus">+</span><span>Règles plus flexibles que FTMO</span></div>
+          <div class="bpc-item"><span class="bpc-plus">+</span><span>Plusieurs types de challenges disponibles</span></div>
+          <div class="bpc-item"><span class="bpc-minus">−</span><span>Moins établi que FTMO</span></div>
+        </div>
+        <a href="https://www.thefundedtrader.com" target="_blank" class="broker-link">Visiter le site ↗</a>
+      </div>
+
+      <div class="broker-card">
+        <div class="broker-logo">RESSOURCES</div>
+        <div class="broker-name">Outils gratuits</div>
+        <div class="broker-type">Indispensables au quotidien</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+          <div class="bs-item" style="display:flex;justify-content:space-between;align-items:center">
+            <div><div class="bs-label">Calendrier économique</div><div class="bs-val" style="font-size:11px">Forex Factory</div></div>
+            <a href="https://www.forexfactory.com/calendar" target="_blank" class="broker-link" style="margin-top:0;font-size:9px;padding:4px 8px">↗</a>
+          </div>
+          <div class="bs-item" style="display:flex;justify-content:space-between;align-items:center">
+            <div><div class="bs-label">Convertisseur de pips</div><div class="bs-val" style="font-size:11px">Myfxbook</div></div>
+            <a href="https://www.myfxbook.com/tools/profit-calculator" target="_blank" class="broker-link" style="margin-top:0;font-size:9px;padding:4px 8px">↗</a>
+          </div>
+          <div class="bs-item" style="display:flex;justify-content:space-between;align-items:center">
+            <div><div class="bs-label">Sentiment de marché</div><div class="bs-val" style="font-size:11px">MyFXBook + COT</div></div>
+            <a href="https://www.myfxbook.com/community/outlook" target="_blank" class="broker-link" style="margin-top:0;font-size:9px;padding:4px 8px">↗</a>
+          </div>
+          <div class="bs-item" style="display:flex;justify-content:space-between;align-items:center">
+            <div><div class="bs-label">Formateur #1</div><div class="bs-val" style="font-size:11px">ICT · YouTube gratuit</div></div>
+            <a href="https://www.youtube.com/@InnerCircleTrader" target="_blank" class="broker-link" style="margin-top:0;font-size:9px;padding:4px 8px">↗</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="sh"><div class="sh-n">◈</div><div class="sh-t">Créer un compte démo — Pas à pas</div><div class="sh-l"></div></div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+      <div class="card" style="padding:18px 20px;text-align:center">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:var(--g1);margin-bottom:10px;font-weight:500">01</div>
+        <div style="font-size:12px;font-weight:500;color:var(--w1);margin-bottom:6px">Choisis un broker</div>
+        <div style="font-size:11px;color:var(--w3)">Pepperstone ou XTB pour commencer. Régulé impérativement.</div>
+      </div>
+      <div class="card" style="padding:18px 20px;text-align:center">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:var(--g1);margin-bottom:10px;font-weight:500">02</div>
+        <div style="font-size:12px;font-weight:500;color:var(--w1);margin-bottom:6px">Inscris-toi</div>
+        <div style="font-size:11px;color:var(--w3)">Email, identité, adresse. Prend 5 minutes. Pas de dépôt requis pour la démo.</div>
+      </div>
+      <div class="card" style="padding:18px 20px;text-align:center">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:var(--g1);margin-bottom:10px;font-weight:500">03</div>
+        <div style="font-size:12px;font-weight:500;color:var(--w1);margin-bottom:6px">Télécharge MT4/MT5</div>
+        <div style="font-size:11px;color:var(--w3)">MetaTrader 4 ou 5. Connecte avec tes identifiants broker.</div>
+      </div>
+      <div class="card" style="padding:18px 20px;text-align:center">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:var(--g1);margin-bottom:10px;font-weight:500">04</div>
+        <div style="font-size:12px;font-weight:500;color:var(--w1);margin-bottom:6px">Configure 5000€ démo</div>
+        <div style="font-size:11px;color:var(--w3)">Mets 500-1000€ virtuel. Reproduis le capital que tu veux utiliser en réel.</div>
+      </div>
+      <div class="card" style="padding:18px 20px;text-align:center">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:var(--g1);margin-bottom:10px;font-weight:500">05</div>
+        <div style="font-size:12px;font-weight:500;color:var(--w1);margin-bottom:6px">Commence à trader</div>
+        <div style="font-size:11px;color:var(--w3)">EUR/USD. Micro-lots. 3 mois minimum avant le réel. Sans exception.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ ROADMAP ══════════ -->
+  <div id="page-roadmap" class="page">
+    <div class="sh"><div class="sh-n">09</div><div class="sh-t">Roadmap — 10 ans vers l'excellence</div><div class="sh-l"></div></div>
+    <div class="roadmap-header">
+      <div class="rm-meta"><div class="rm-meta-label">Phases complétées</div><div class="rm-meta-val" id="rm-done">0 / 8</div><div class="rm-meta-sub">PROGRESSION</div></div>
+      <div class="rm-meta"><div class="rm-meta-label">Phase actuelle</div><div class="rm-meta-val" id="rm-cur-phase" style="font-size:16px">Fondations</div><div class="rm-meta-sub">EN COURS</div></div>
+      <div class="rm-meta"><div class="rm-meta-label">Horizon</div><div class="rm-meta-val">10 ans</div><div class="rm-meta-sub">OBJECTIF LIBERTÉ</div></div>
+      <div class="rm-meta"><div class="rm-meta-label">Prochaine étape</div><div class="rm-meta-val" id="rm-next" style="font-size:15px">Démo active</div><div class="rm-meta-sub">FOCUS DU MOMENT</div></div>
+    </div>
+    <div class="timeline" id="timeline-wrap"></div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ─── CLOCK ───
+function tick(){document.getElementById('live-clock').textContent=new Date().toLocaleTimeString('fr-FR')}
+tick();setInterval(tick,1000);
+
+// ─── NAV ───
+const titles={home:'Dashboard',weekly:'Suivi hebdomadaire',market:'Analyse de marché',journal:'Journal de trading',checklist:'Pre-trade Checklist',strategy:'Stratégies & Setups',tradingview:'Maîtriser TradingView',brokers:'Brokers & Comptes',roadmap:'Roadmap 10 ans'};
+const subs={home:'Vue d\'ensemble · Aujourd\'hui',weekly:'Bilan & progression semaine par semaine',market:'Biais · Niveaux · Événements économiques',journal:'Enregistre chaque trade et apprends de chacun',checklist:'Ne jamais trader sans cette validation',strategy:'Méthodes éprouvées · De débutant à avancé',tradingview:'L\'outil #1 mondial de charting',brokers:'Choisir et configurer son broker',roadmap:'Ton plan sur 10 ans vers la liberté financière'};
+
+function nav(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  document.getElementById('topbar-title').textContent=titles[id]||id;
+  document.getElementById('topbar-sub').textContent=subs[id]||'';
+}
+
+// ─── TOGGLES ───
+function toggleTV(c){c.classList.toggle('open')}
+function toggleStrat(c){c.classList.toggle('open')}
+
+// ─── TRADES ───
+let trades=JSON.parse(localStorage.getItem('apex_trades')||'[]');
+let tradeFilter='all';
+
+function setToday(){
+  const d=new Date().toISOString().split('T')[0];
+  document.getElementById('t-date').value=d;
+  const now=new Date();
+  document.getElementById('t-time').value=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+}
+
+function calcRR(){
+  const e=parseFloat(document.getElementById('t-entry').value);
+  const sl=parseFloat(document.getElementById('t-sl').value);
+  const tp=parseFloat(document.getElementById('t-tp').value);
+  if(!e||!sl||!tp){document.getElementById('rr-display').textContent='R:R —';document.getElementById('rr-sl-dist').textContent='—';document.getElementById('rr-tp-dist').textContent='—';return}
+  const slD=Math.abs(e-sl);const tpD=Math.abs(tp-e);
+  const rr=(tpD/slD).toFixed(2);
+  document.getElementById('rr-sl-dist').textContent=(slD*10000).toFixed(1)+' pips';
+  document.getElementById('rr-tp-dist').textContent=(tpD*10000).toFixed(1)+' pips';
+  const el=document.getElementById('rr-display');
+  el.textContent='R:R 1:'+rr;
+  el.style.color=parseFloat(rr)>=2?'var(--g1)':parseFloat(rr)>=1?'var(--amber)':'var(--red)';
+}
+
+function addTrade(){
+  const pnl=parseFloat(document.getElementById('t-pnl').value)||0;
+  trades.push({id:Date.now(),date:document.getElementById('t-date').value||new Date().toISOString().split('T')[0],time:document.getElementById('t-time').value,pair:document.getElementById('t-pair').value,dir:document.getElementById('t-dir').value,entry:document.getElementById('t-entry').value,sl:document.getElementById('t-sl').value,tp:document.getElementById('t-tp').value,pnl,session:document.getElementById('t-session').value,setup:document.getElementById('t-setup').value,tf:document.getElementById('t-tf').value,emotion:document.getElementById('t-emotion').value,outcome:document.getElementById('t-outcome').value,notes:document.getElementById('t-notes').value});
+  localStorage.setItem('apex_trades',JSON.stringify(trades));
+  renderTrades();updateStats();clearForm();
+}
+
+function deleteTrade(id){trades=trades.filter(t=>t.id!==id);localStorage.setItem('apex_trades',JSON.stringify(trades));renderTrades();updateStats()}
+
+function clearForm(){['t-entry','t-sl','t-tp','t-pnl','t-notes'].forEach(id=>{document.getElementById(id).value=''});setToday();document.getElementById('rr-display').textContent='R:R —';document.getElementById('rr-sl-dist').textContent='—';document.getElementById('rr-tp-dist').textContent='—'}
+
+function filterTrades(f,btn){
+  tradeFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  renderTrades();
+}
+
+function renderTrades(){
+  const tb=document.getElementById('trades-tbody');
+  const filtered=tradeFilter==='all'?trades:trades.filter(t=>t.outcome===tradeFilter);
+  if(!filtered.length){tb.innerHTML=`<tr><td colspan="11"><div class="empty-st"><div class="empty-ic">📓</div><div class="empty-msg">Aucun trade ${tradeFilter!=='all'?'('+tradeFilter+')':''} enregistré</div></div></td></tr>`;return}
+  tb.innerHTML=[...filtered].reverse().map(t=>{
+    const pc=t.pnl>0?'pnl-g':t.pnl<0?'pnl-r':'pnl-z';
+    const ps=t.pnl>0?'+':'';
+    const ob=t.outcome==='win'?'ob-w':t.outcome==='loss'?'ob-l':'ob-b';
+    return `<tr>
+      <td style="color:var(--w4);font-size:11px;font-family:'JetBrains Mono',monospace">${t.date}</td>
+      <td style="color:var(--w4);font-size:11px;font-family:'JetBrains Mono',monospace">${t.time||'—'}</td>
+      <td style="font-weight:500;color:var(--w1)">${t.pair}</td>
+      <td><span class="${t.dir==='BUY'?'dir-b':'dir-s'}">${t.dir}</span></td>
+      <td style="color:var(--w4);font-size:11px">${t.tf||'—'}</td>
+      <td style="color:var(--w3);font-size:11px">${t.setup}</td>
+      <td style="color:var(--w4);font-size:11px">${t.session}</td>
+      <td style="font-size:14px">${t.emotion.split(' ')[0]}</td>
+      <td><span class="${pc}">${ps}${t.pnl}€</span></td>
+      <td><span class="outcome-badge ${ob}">${t.outcome.toUpperCase()}</span></td>
+      <td><button class="del-btn" onclick="deleteTrade(${t.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function updateStats(){
+  const w=trades.filter(t=>t.outcome==='win').length;
+  const l=trades.filter(t=>t.outcome==='loss').length;
+  const n=trades.length;
+  const pnl=trades.reduce((s,t)=>s+t.pnl,0);
+  const best=trades.length?Math.max(...trades.map(t=>t.pnl)):0;
+  const wr=n?Math.round(w/n*100)+'%':'—';
+  ['k-wins','stat-wins'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=w});
+  ['k-loss'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=l});
+  ['k-wr','hs-wr'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=wr});
+  ['hs-tot','stat-total'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=n});
+  ['hs-w'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=w});
+  const p=document.getElementById('k-pnl');if(p){p.textContent=(pnl>=0?'+':'')+pnl.toFixed(2)+'€';p.style.color=pnl>0?'var(--g1)':pnl<0?'var(--red)':'var(--purple)'}
+  const hp=document.getElementById('hs-pnl');if(hp){hp.textContent=(pnl>=0?'+':'')+pnl.toFixed(2)+'€';hp.style.color=pnl>0?'var(--g1)':pnl<0?'var(--red)':'var(--w3)'}
+  const kb=document.getElementById('k-best');if(kb){kb.textContent=best>0?'+'+best.toFixed(2)+'€':'—';kb.style.color=best>0?'var(--blue)':'var(--w3)'}
+  drawEquity();drawHeatmap();
+}
+
+// ─── EQUITY CURVE ───
+function drawEquity(){
+  const pts=[];let running=500;
+  const sorted=[...trades].sort((a,b)=>a.id-b.id);
+  pts.push(running);
+  sorted.forEach(t=>{running+=t.pnl;pts.push(running)});
+  if(pts.length<2)return;
+  const svg=document.getElementById('equity-svg');
+  const W=400,H=80,pad=4;
+  const mn=Math.min(...pts),mx=Math.max(...pts);
+  const rng=mx-mn||1;
+  const xs=pts.map((_,i)=>pad+(i/(pts.length-1))*(W-pad*2));
+  const ys=pts.map(p=>H-pad-(p-mn)/rng*(H-pad*2));
+  const lp='M'+xs.map((x,i)=>x+','+ys[i]).join(' L');
+  const ap=lp+' L'+xs[xs.length-1]+','+H+' L'+xs[0]+','+H+' Z';
+  document.getElementById('equity-line').setAttribute('d',lp);
+  document.getElementById('equity-area').setAttribute('d',ap);
+}
+
+// ─── HEATMAP ───
+function drawHeatmap(){
+  const wrap=document.getElementById('heatmap-wrap');
+  wrap.innerHTML='';
+  for(let w=0;w<5;w++){
+    const row=document.createElement('div');
+    row.className='heatmap';row.style.marginBottom='4px';
+    for(let d=0;d<7;d++){
+      const cell=document.createElement('div');
+      cell.className='hm-day hm-0';cell.textContent='·';
+      row.appendChild(cell);
+    }
+    wrap.appendChild(row);
+  }
+}
+
+// ─── DAILY RULES ───
+function renderDailyRules(){
+  const rules=[{t:'Risque max 1%',ok:true},{t:'SL défini avant entrée',ok:true},{t:'Calendrier vérifié',ok:false},{t:'Max 3 trades/jour',ok:true}];
+  const wrap=document.getElementById('daily-rules');
+  if(!wrap)return;
+  wrap.innerHTML=rules.map(r=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--bg4);border-radius:var(--r2);border:1px solid var(--border)">
+    <span style="color:${r.ok?'var(--g1)':'var(--red)'};font-size:12px">${r.ok?'✓':'○'}</span>
+    <span style="font-size:12px;color:${r.ok?'var(--w2)':'var(--w4)'}">${r.t}</span>
+  </div>`).join('');
+}
+
+// ─── BIAS TABLE ───
+function renderBiasTable(){
+  const pairs=[
+    {p:'EUR/USD',d:'BULL',h4:'BULL',h1:'RANGE',b:'LONG',a:'BUY zones'},
+    {p:'GBP/USD',d:'BEAR',h4:'BEAR',h1:'BEAR',b:'SHORT',a:'SELL zones'},
+    {p:'USD/JPY',d:'BULL',h4:'RANGE',h1:'BULL',b:'NEUTRE',a:'Attente'},
+    {p:'XAU/USD',d:'BULL',h4:'BULL',h1:'BULL',b:'LONG',a:'BUY zones'},
+    {p:'GBP/JPY',d:'RANGE',h4:'BEAR',h1:'RANGE',b:'NEUTRE',a:'Éviter'},
+  ];
+  const tb=document.getElementById('bias-table-body');
+  if(!tb)return;
+  tb.innerHTML=pairs.map(r=>`<tr>
+    <td style="font-weight:500;color:var(--w1)">${r.p}</td>
+    <td><span class="${r.d==='BULL'?'tf-bull':r.d==='BEAR'?'tf-bear':'tf-range'}">${r.d}</span></td>
+    <td><span class="${r.h4==='BULL'?'tf-bull':r.h4==='BEAR'?'tf-bear':'tf-range'}">${r.h4}</span></td>
+    <td><span class="${r.h1==='BULL'?'tf-bull':r.h1==='BEAR'?'tf-bear':'tf-range'}">${r.h1}</span></td>
+    <td style="color:${r.b==='LONG'?'var(--g1)':r.b==='SHORT'?'var(--red)':'var(--amber)'};font-weight:500;font-size:12px">${r.b}</td>
+    <td style="color:var(--w3);font-size:11.5px">${r.a}</td>
+  </tr>`).join('');
+}
+
+// ─── NEWS ───
+function renderNews(){
+  const items=[
+    {time:'08:30',impact:'high',text:'Non-Farm Payrolls (USD)',curr:'USD'},
+    {time:'10:00',impact:'med',text:'ISM Manufacturing PMI',curr:'USD'},
+    {time:'13:00',impact:'low',text:'Discours BCE — Lagarde',curr:'EUR'},
+    {time:'14:30',impact:'high',text:'CPI mensuel (EUR)',curr:'EUR'},
+    {time:'16:00',impact:'med',text:'Indice de confiance consommateurs',curr:'USD'},
+  ];
+  const nl=document.getElementById('news-list');
+  if(!nl)return;
+  nl.innerHTML=items.map(i=>`<div class="news-item">
+    <div class="news-impact ni-${i.impact}"></div>
+    <div class="news-time">${i.time}</div>
+    <div class="news-text">${i.text}</div>
+    <div class="news-curr">${i.curr}</div>
+  </div>`).join('');
+}
+
+// ─── CHECKLIST ───
+let checkCounts=[0,0,0,0];
+function tick(r,g){
+  r.classList.toggle('ticked');
+  r.querySelector('.check-box').textContent=r.classList.contains('ticked')?'✓':'';
+  const grp=document.querySelector(`.check-items[data-group="${g}"]`);
+  const total=grp.querySelectorAll('.check-row').length;
+  const done=grp.querySelectorAll('.check-row.ticked').length;
+  document.getElementById('cp-'+g).textContent=done+'/'+total;
+  const allDone=document.querySelectorAll('.check-row').length;
+  const allTicked=document.querySelectorAll('.check-row.ticked').length;
+  document.getElementById('check-score').textContent=allTicked+'/'+allDone;
+  const verdict=document.getElementById('check-verdict');
+  if(allTicked===allDone){verdict.textContent='✅ Prêt à trader';verdict.style.color='var(--g1)'}
+  else if(allTicked>=allDone*0.75){verdict.textContent='⚠️ Presque';verdict.style.color='var(--amber)'}
+  else{verdict.textContent='⛔ Pas encore';verdict.style.color='var(--red)'}
+}
+function resetChecks(){
+  document.querySelectorAll('.check-row').forEach(r=>{r.classList.remove('ticked');r.querySelector('.check-box').textContent=''});
+  [0,1,2,3].forEach(g=>{document.getElementById('cp-'+g).textContent='0/4'});
+  document.getElementById('check-score').textContent='0/16';
+  document.getElementById('check-verdict').textContent='⛔ Pas encore';
+  document.getElementById('check-verdict').style.color='var(--red)';
+}
+
+// ─── WEEKLY ───
+let weeks=JSON.parse(localStorage.getItem('apex_weeks')||'[]');
+function setWeekDate(){document.getElementById('w-date').value=new Date().toISOString().split('T')[0]}
+function addWeek(){
+  const w={id:Date.now(),date:document.getElementById('w-date').value,capital:document.getElementById('w-capital').value,trades:document.getElementById('w-trades').value,wins:document.getElementById('w-wins').value,losses:document.getElementById('w-losses').value,pnl:parseFloat(document.getElementById('w-pnl').value)||0,setup:document.getElementById('w-setup').value,mood:document.getElementById('w-mood').value,good:document.getElementById('w-good').value,improve:document.getElementById('w-improve').value,goal:document.getElementById('w-goal').value};
+  weeks.push(w);localStorage.setItem('apex_weeks',JSON.stringify(weeks));renderWeeks();clearWeekForm();
+}
+function clearWeekForm(){['w-capital','w-trades','w-wins','w-losses','w-pnl','w-good','w-improve','w-goal'].forEach(id=>{document.getElementById(id).value=''});setWeekDate()}
+function renderWeeks(){
+  const c=document.getElementById('week-entries-list');
+  if(!weeks.length){c.innerHTML=`<div class="card" style="padding:52px 20px;text-align:center"><div style="font-size:28px;opacity:0.2;margin-bottom:10px">📅</div><div style="font-size:11px;color:var(--w4)">Aucun bilan enregistré — commence dès cette semaine</div></div>`;return}
+  c.innerHTML=[...weeks].reverse().map(w=>{
+    const wr=w.trades>0?Math.round(w.wins/w.trades*100)+'%':'—';
+    const ps=w.pnl>0?'+':'';
+    const pc=w.pnl>0?'var(--g1)':w.pnl<0?'var(--red)':'var(--w3)';
+    return `<div class="week-card">
+      <div class="week-card-head"><div class="week-card-title">Semaine du ${w.date}</div><div style="display:flex;gap:8px;align-items:center"><span style="font-size:13px">${w.mood.split(' ')[0]}</span><button class="del-btn" onclick="deleteWeek(${w.id})">✕</button></div></div>
+      <div class="week-card-body">
+        <div class="week-stat-row">
+          <div class="wsval"><div class="wsval-n" style="color:var(--w1)">${w.trades}</div><div class="wsval-l">Trades</div></div>
+          <div class="wsval"><div class="wsval-n" style="color:var(--g1)">${w.wins}</div><div class="wsval-l">Wins</div></div>
+          <div class="wsval"><div class="wsval-n" style="color:var(--amber)">${wr}</div><div class="wsval-l">Win rate</div></div>
+          <div class="wsval"><div class="wsval-n" style="color:${pc}">${ps}${w.pnl}€</div><div class="wsval-l">P&L</div></div>
+        </div>
+        ${w.good?`<div class="week-note" style="border-color:var(--border-g);color:var(--g1)">✓ ${w.good}</div>`:''}
+        ${w.improve?`<div class="week-note" style="border-color:rgba(245,166,35,0.3);color:var(--amber)">△ ${w.improve}</div>`:''}
+        ${w.goal?`<div class="week-note" style="border-color:var(--border2);color:var(--w2)">→ ${w.goal}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function deleteWeek(id){weeks=weeks.filter(w=>w.id!==id);localStorage.setItem('apex_weeks',JSON.stringify(weeks));renderWeeks()}
+
+// ─── ROADMAP ───
+const phases=[
+  {phase:'PHASE 01 · Mois 1–3',title:'Fondations théoriques',desc:'Comprendre le Forex, pips, lots, levier, sessions, structure de marché. Ouvrir TradingView et compte démo. Étudier ICT gratuitement sur YouTube.',ms:['Compte démo ouvert','30h d\'étude ICT','10 trades démo']},
+  {phase:'PHASE 02 · Mois 4–6',title:'Backtesting intensif',desc:'100 trades backtestés sur TradingView Replay. Calculer win rate et R:R. Affiner jusqu\'à 50%+ de consistance sur données passées.',ms:['100 backtests','Win rate ≥ 50%','R:R moyen ≥ 1.5']},
+  {phase:'PHASE 03 · Mois 7–12',title:'Trading démo actif',desc:'Application en temps réel. Respect des règles, gestion du risque, routine quotidienne. 3 mois de résultats stables avant d\'envisager le réel.',ms:['3 mois consistants','Journal complet','Routine établie']},
+  {phase:'PHASE 04 · An 2',title:'Micro-compte réel (100–500€)',desc:'Transition vers l\'argent réel avec risque minimal. 0.5% de risque par trade. L\'objectif est la maîtrise émotionnelle, pas les profits.',ms:['Compte réel ouvert','0 burn-outs émotionnels','Drawdown < 10%']},
+  {phase:'PHASE 05 · An 2–3',title:'Scaling progressif',desc:'Augmenter capital si 6 mois de rentabilité prouvée. Viser 3–5% mensuel consistant. Explorer différentes paires et sessions.',ms:['Rentabilité 6 mois','1k€+ sur compte','3-5%/mois']},
+  {phase:'PHASE 06 · An 3–4',title:'Challenge Prop Firm',desc:'Passer FTMO ou équivalent. Accès à un compte financé 10k–50k$. Revenue split 80–90%. Revenu complémentaire concret.',ms:['1 challenge passé','Compte financé actif','Revenus réguliers']},
+  {phase:'PHASE 07 · An 5–7',title:'Multi-comptes & Systems',desc:'Plusieurs comptes Prop Firms simultanément. Développer sa propre stratégie documentée. Potentiellement former d\'autres traders.',ms:['3+ comptes actifs','Système documenté','Revenus stables']},
+  {phase:'PHASE 08 · An 8–10',title:'Liberté & Maîtrise',desc:'Trading comme source de revenus significative ou principale. Routine optimisée à 2–4h/jour. La discipline de 10 ans se traduit en liberté réelle.',ms:['Liberté financière','Maîtrise totale','Héritage transmissible']},
+];
+
+let rmData=JSON.parse(localStorage.getItem('apex_rm')||'{"done":[],"current":0}');
+
+function renderRoadmap(){
+  const c=document.getElementById('timeline-wrap');
+  if(!c)return;
+  c.innerHTML=phases.map((p,i)=>{
+    const done=rmData.done.includes(i);
+    const cur=rmData.current===i&&!done;
+    return`<div class="tm-item">
+      <div class="tm-spine">
+        <div class="tm-dot ${done?'done':cur?'current':''}" onclick="toggleRm(${i})"></div>
+        ${i<phases.length-1?`<div class="tm-line ${done?'filled':''}"></div>`:''}
+      </div>
+      <div class="tm-card ${done?'done-rm':cur?'active-rm':''}">
+        <div class="tm-phase">${p.phase}</div>
+        <div class="tm-title">${p.title}</div>
+        <div class="tm-desc">${p.desc}</div>
+        <div class="tm-milestones">${p.ms.map(m=>`<span class="tm-ms">${m}</span>`).join('')}</div>
+        <div class="tm-status ${done?'ts-done':cur?'ts-now':'ts-pend'}">${done?'✓ Complété':cur?'◉ En cours':'○ À venir'}</div>
+      </div>
+    </div>`;
+  }).join('');
+  const pct=Math.round(rmData.done.length/phases.length*100);
+  const rmPct=document.getElementById('rm-pct');if(rmPct)rmPct.textContent=pct+'%';
+  const sbPct=document.getElementById('sb-pct');if(sbPct)sbPct.textContent=pct+'%';
+  const sbFill=document.getElementById('sb-fill');if(sbFill)sbFill.style.width=pct+'%';
+  const cur=phases[rmData.current]||phases[0];
+  const rmCur=document.getElementById('rm-cur-phase');if(rmCur)rmCur.textContent=cur.title;
+  const rmNext=phases[rmData.current+1];
+  const rmN=document.getElementById('rm-next');if(rmN)rmN.textContent=rmNext?rmNext.title:'Excellence atteinte';
+  const sbPhase=document.getElementById('sb-phase');if(sbPhase)sbPhase.textContent=cur.title;
+  const phaseBadge=document.getElementById('phase-badge');if(phaseBadge)phaseBadge.textContent='Phase '+(rmData.current+1)+' · '+(rmData.current<3?'Démo':rmData.current<5?'Réel':rmData.current<6?'Prop':'Maîtrise');
+}
+
+function toggleRm(i){
+  if(rmData.done.includes(i))rmData.done=rmData.done.filter(d=>d!==i);
+  else rmData.done.push(i);
+  const mx=rmData.done.length?Math.max(...rmData.done):-1;
+  rmData.current=Math.min(mx+1,phases.length-1);
+  localStorage.setItem('apex_rm',JSON.stringify(rmData));
+  renderRoadmap();
+}
+
+// ─── EXPORT ───
+function exportCSV(){
+  if(!trades.length)return;
+  const h='Date,Heure,Paire,Direction,TF,Setup,Session,P&L,Issue,Notes\n';
+  const rows=trades.map(t=>`${t.date},${t.time||''},${t.pair},${t.dir},${t.tf||''},${t.setup},${t.session},${t.pnl},${t.outcome},"${(t.notes||'').replace(/"/g,"'")}"`).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(h+rows);a.download='apex_trades.csv';a.click();
+}
+function exportWeekly(){
+  if(!weeks.length)return;
+  const h='Date,Trades,Wins,Losses,P&L,Setup,Mood,Ce qui a marché,À améliorer,Objectif\n';
+  const rows=weeks.map(w=>`${w.date},${w.trades},${w.wins},${w.losses},${w.pnl},${w.setup},"${w.mood}","${w.good||''}","${w.improve||''}","${w.goal||''}"`).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(h+rows);a.download='apex_weekly.csv';a.click();
+}
+
+// ─── INIT ───
+setToday();setWeekDate();
+renderTrades();updateStats();renderWeeks();
+renderRoadmap();renderDailyRules();renderBiasTable();renderNews();
+</script>
+</body>
+</html>
